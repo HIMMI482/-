@@ -5,7 +5,7 @@ import numpy as np
 from datetime import datetime
 
 st.set_page_config(page_title="DGTox - расчёт ПХДФ по данным DGA", layout="centered")
-st.title("Прогноз образования диоксинов и фуранов ПХДД/ПХДФ")
+st.title("Прогноз образования диоксинов и фуранов ПХДФ")
 
 # ---- Блок ввода данных о трансформаторе ----
 st.header("1. Информация о трансформаторе")
@@ -60,36 +60,36 @@ if st.button("Рассчитать прогнозную концентрацию
     predicted_pcdf = k1 * pcb_initial*0.001 * t_eff   # в мкг/кг (если k1 в с⁻¹, нужен перевод размерности, здесь упрощённо)
     # Для корректного перевода: t_eff в секундах, но для демонстрации используем годы
     # правильнее: C_PCDF (мкг/кг) = k1 (год⁻¹) * C_PCB (мг/кг) * t_eff (лет)
-    # Поэтому переопределим k1 в год⁻¹, например k1_year = 0.0005
+    # Поэтому переопределим k1 в год⁻¹, например k1_year = 0.00005
     k1_year = 0.0005   # оценочное значение для температур 80–120°C
-    predicted_pcdf_correct = k1_year * pcb_initial * 0.001 *  t_eff * 1000
+    predicted_pcdf_correct = k1_year * pcb_initial *(1- math.exp(-0.0005*sum_CH*age))*  t_eff 
 
     st.subheader("Результаты расчёта")
     st.metric("Сумма углеводородных газов (CH₄+C₂H₆+C₂H₄), ppm", f"{sum_CH:.2f}")
 
-    st.metric("Прогнозная концентрация ПХДД/ПХДФ, мкг/кг", f"{predicted_pcdf_correct:.3f}")
+    st.metric("Прогнозная концентрация ПХДФ, мкг/кг", f"{predicted_pcdf_correct:.3f}")
 
     # Сравнение с нормативами
     if predicted_pcdf_correct > 5.000:
         st.error("Превышен порог 5 мкг/кг. Требуются меры по регенерации или утилизации масла.")
     elif predicted_pcdf_correct > 2.000:
-        st.warning("Концентрация ПХДД/ПХДФ выше 2 мкг/кг. Рекомендуется усиленный мониторинг и повторный анализ через 6 месяцев.")
+        st.warning("Концентрация ПХДФ выше 2 мкг/кг. Рекомендуется усиленный мониторинг и анализ.")
     else:
-        st.success("Концентрация ПХДД/ПХДФ ниже референтных значений. Оборудование не представляет опасности по диоксинам/фуранам.")
+        st.success("Концентрация ПХДФ ниже референтных значений. Оборудование не представляет опасности по фуранам.")
 
     # Дополнительно – соотношение CO₂/CO
     if co > 0:
         ratio_co2_co = co2 / co
         st.info(f"Отношение CO₂/CO = {ratio_co2_co:.1f} " + 
-                ("(свидетельствует о термическом стрессе целлюлозы)" if ratio_co2_co < 3 else "(норма)"))
+                ("(свидетельствует о термическом стрессе изоляции)" if ratio_co2_co < 3 else "(норма)"))
     
     # Сохранение результата в сессию (опционально)
     if 'history' not in st.session_state:
-        st.session_state.history = pd.DataFrame(columns=['Дата', 'Трансформатор', 'ПХДД/ПХДФ_мкг_кг', 'ΣCH_ppm'])
+        st.session_state.history = pd.DataFrame(columns=['Дата', 'Трансформатор', 'ПХДФ_мкг_кг', 'ΣCH_ppm'])
     new_row = pd.DataFrame([{
         'Дата': datetime.today().strftime('%Y-%m-%d'),
         'Трансформатор': name,
-        'ПХДД/ПХДФ_мкг_кг': predicted_pcdf_correct,
+        'ПХДФ_мкг_кг': predicted_pcdf_correct,
         'ΣCH_ppm': sum_CH
     }])
     st.session_state.history = pd.concat([st.session_state.history, new_row], ignore_index=True)
