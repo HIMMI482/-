@@ -10,7 +10,7 @@ st.title("Прогноз образования диоксинов и фуран
 # ---- Блок ввода данных о трансформаторе ----
 st.header("1. Информация о трансформаторе")
 name = st.text_input("Название / инвентарный номер", value="ТМ-1000/10")
-year_commission = st.number_input("Год замены масла", min_value=1950, max_value=2030, value=1980)
+year_commission = st.number_input("Год замены масла", min_value=1950, max_value=2030, value=2020)
 age = 2026 - year_commission
 st.caption(f"Текущий возраст: {age} лет")
 
@@ -77,11 +77,6 @@ if st.button("Рассчитать прогнозную концентрацию
     else:
         st.success("Концентрация ПХДФ ниже референтных значений. Оборудование не представляет опасности по фуранам.")
 
-    # Дополнительно – соотношение CO₂/CO
-    if co > 0:
-        ratio_co2_co = co2 / co
-        st.info(f"Отношение CO₂/CO = {ratio_co2_co:.1f} " + 
-                ("(свидетельствует о термическом стрессе изоляции)" if ratio_co2_co < 3 else "(норма)"))
     
     # Сохранение результата в сессию (опционально)
     if 'history' not in st.session_state:
